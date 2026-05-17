@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A0A0F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FinPersonal" />
+  <title>FinPersonal</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/app.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <!-- AUTH SCREEN -->
+    <div id="screen-auth" class="screen active">
+      <div class="auth-bg">
+        <div class="auth-orb orb1"></div>
+        <div class="auth-orb orb2"></div>
+        <div class="auth-orb orb3"></div>
+      </div>
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="logo-mark">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="10" fill="url(#lg1)"/>
+              <path d="M8 20L13 15L17 19L24 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="lg1" x1="0" y1="0" x2="32" y2="32">
+                  <stop stop-color="#7C6EF7"/>
+                  <stop offset="1" stop-color="#4FC4B8"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <span class="logo-text">FinPersonal</span>
+        </div>
+        <h1 class="auth-title">Tu dinero,<br/><span class="grad-text">bajo control</span></h1>
+        <p class="auth-sub">Finanzas personales sin complicaciones</p>
+
+        <div id="auth-tabs" class="auth-tab-row">
+          <button class="auth-tab active" onclick="switchAuthTab('login')">Entrar</button>
+          <button class="auth-tab" onclick="switchAuthTab('signup')">Crear cuenta</button>
+        </div>
+
+        <div id="auth-form-login" class="auth-form">
+          <div class="field-group">
+            <label class="field-label">Correo electrónico</label>
+            <input id="login-email" type="email" class="field-input" placeholder="tu@correo.com" autocomplete="email" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Contraseña</label>
+            <input id="login-pass" type="password" class="field-input" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <button class="btn-primary" onclick="doLogin()">
+            <span id="login-btn-text">Entrar</span>
+            <span id="login-spinner" class="spinner hidden"></span>
+          </button>
+        </div>
+
+        <div id="auth-form-signup" class="auth-form hidden">
+          <div class="field-group">
+            <label class="field-label">Tu nombre</label>
+            <input id="signup-name" type="text" class="field-input" placeholder="René" autocomplete="name" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Correo electrónico</label>
+            <input id="signup-email" type="email" class="field-input" placeholder="tu@correo.com" autocomplete="email" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Contraseña</label>
+            <input id="signup-pass" type="password" class="field-input" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+          </div>
+          <button class="btn-primary" onclick="doSignup()">
+            <span id="signup-btn-text">Crear cuenta</span>
+            <span id="signup-spinner" class="spinner hidden"></span>
+          </button>
+        </div>
+
+        <p id="auth-error" class="auth-error hidden"></p>
+      </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="screen-app" class="screen hidden">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="logo-mark small">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="10" fill="url(#lg2)"/>
+              <path d="M8 20L13 15L17 19L24 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs><linearGradient id="lg2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#7C6EF7"/><stop offset="1" stop-color="#4FC4B8"/></linearGradient></defs>
+            </svg>
+          </div>
+          <span class="topbar-title" id="topbar-title">Dashboard</span>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" onclick="showAddTransaction()" title="Agregar movimiento">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button class="icon-btn" onclick="doLogout()" title="Salir">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGE CONTENT -->
+      <main id="main-content" class="main-content">
+
+        <!-- DASHBOARD PAGE -->
+        <div id="page-dashboard" class="page active">
+          <div class="page-inner">
+
+            <!-- Balance hero -->
+            <div class="balance-hero">
+              <div class="balance-label">Balance del mes</div>
+              <div class="balance-amount" id="dash-balance">$0.00</div>
+              <div class="balance-period" id="dash-period">Cargando...</div>
+            </div>
+
+            <!-- Stats row -->
+            <div class="stats-row">
+              <div class="stat-card income">
+                <div class="stat-icon">↑</div>
+                <div class="stat-info">
+                  <div class="stat-label">Ingresos</div>
+                  <div class="stat-value" id="dash-income">$0</div>
+                </div>
+              </div>
+              <div class="stat-card expense">
+                <div class="stat-icon">↓</div>
+                <div class="stat-info">
+                  <div class="stat-label">Gastos</div>
+                  <div class="stat-value" id="dash-expense">$0</div>
+                </div>
+              </div>
+              <div class="stat-card msi">
+                <div class="stat-icon">⟳</div>
+                <div class="stat-info">
+                  <div class="stat-label">MSI activos</div>
+                  <div class="stat-value" id="dash-msi">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category breakdown -->
+            <div class="section-header">
+              <span class="section-title">Por categoría</span>
+              <span class="section-period" id="cat-period-label">Este mes</span>
+            </div>
+            <div id="category-breakdown" class="category-list">
+              <div class="empty-state-sm">Cargando categorías...</div>
+            </div>
+
+            <!-- Recent transactions -->
+            <div class="section-header">
+              <span class="section-title">Últimos movimientos</span>
+              <button class="link-btn" onclick="switchPage('transactions')">Ver todos</button>
+            </div>
+            <div id="recent-transactions" class="tx-list">
+              <div class="empty-state-sm">Cargando movimientos...</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- TRANSACTIONS PAGE -->
+        <div id="page-transactions" class="page hidden">
+          <div class="page-inner">
+            <div class="filter-bar">
+              <input type="month" id="tx-month-filter" class="month-picker" onchange="loadTransactions()" />
+              <select id="tx-type-filter" class="select-pill" onchange="loadTransactions()">
+                <option value="">Todos</option>
+                <option value="expense">Gastos</option>
+                <option value="income">Ingresos</option>
+                <option value="transfer">Transferencias</option>
+              </select>
+            </div>
+            <div id="all-transactions" class="tx-list">
+              <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <div class="empty-text">Sin movimientos</div>
+                <button class="btn-secondary" onclick="showAddTransaction()">Agregar primero</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACCOUNTS PAGE -->
+        <div id="page-accounts" class="page hidden">
+          <div class="page-inner">
+            <div id="accounts-list" class="accounts-grid">
+              <div class="empty-state">
+                <div class="empty-icon">💳</div>
+                <div class="empty-text">Sin cuentas aún</div>
+                <button class="btn-secondary" onclick="showAddAccount()">Agregar cuenta</button>
+              </div>
+            </div>
+            <button class="fab-secondary" onclick="showAddAccount()">+ Agregar cuenta</button>
+          </div>
+        </div>
+
+        <!-- MSI PAGE -->
+        <div id="page-msi" class="page hidden">
+          <div class="page-inner">
+            <div id="msi-summary" class="msi-summary-card hidden">
+              <div class="msi-sum-label">Deuda total MSI</div>
+              <div class="msi-sum-amount" id="msi-total">$0</div>
+              <div class="msi-sum-sub" id="msi-monthly-label">$0/mes en compromisos</div>
+            </div>
+            <div id="msi-list" class="msi-list">
+              <div class="empty-state">
+                <div class="empty-icon">📅</div>
+                <div class="empty-text">Sin compras a meses</div>
+                <button class="btn-secondary" onclick="showAddMSI()">Agregar MSI</button>
+              </div>
+            </div>
+            <button class="fab-secondary" onclick="showAddMSI()">+ Agregar MSI</button>
+          </div>
+        </div>
+
+      </main>
+
+      <!-- BOTTOM NAV -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchPage('dashboard')" data-page="dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          <span>Inicio</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('transactions')" data-page="transactions">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Movimientos</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('accounts')" data-page="accounts">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Cuentas</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('msi')" data-page="msi">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>MSI</span>
+        </button>
+      </nav>
+
+    </div>
+
+    <!-- MODAL: ADD TRANSACTION -->
+    <div id="modal-transaction" class="modal hidden">
+      <div class="modal-backdrop" onclick="closeModal('modal-transaction')"></div>
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <h2 class="modal-title">Nuevo movimiento</h2>
+          <button class="modal-close" onclick="closeModal('modal-transaction')">✕</button>
+        </div>
+        <div class="modal-body">
+
+          <!-- Type selector -->
+          <div class="type-selector">
+            <button class="type-btn active" data-type="expense" onclick="selectType('expense', this)">Gasto</button>
+            <button class="type-btn" data-type="income" onclick="selectType('income', this)">Ingreso</button>
+            <button class="type-btn" data-type="transfer" onclick="selectType('transfer', this)">Transferencia</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Monto *</label>
+            <div class="amount-input-wrap">
+              <span class="currency-prefix">$</span>
+              <input id="tx-amount" type="number" class="field-input amount-input" placeholder="0.00" step="0.01" min="0" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Fecha *</label>
+            <input id="tx-date" type="date" class="field-input" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Cuenta *</label>
+            <select id="tx-account" class="field-input select-input">
+              <option value="">Selecciona una cuenta</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Categoría</label>
+            <select id="tx-category" class="field-input select-input">
+              <option value="">Sin categoría</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Comercio / Descripción</label>
+            <input id="tx-merchant" type="text" class="field-input" placeholder="Ej: Walmart, Starbucks..." />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Notas</label>
+            <textarea id="tx-notes" class="field-input textarea-input" placeholder="Opcional..."></textarea>
+          </div>
+
+          <button class="btn-primary" onclick="saveTransaction()">
+            <span id="save-tx-text">Guardar movimiento</span>
+            <span id="save-tx-spinner" class="spinner hidden"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ADD ACCOUNT -->
+    <div id="modal-account" class="modal hidden">
+      <div class="modal-backdrop" onclick="closeModal('modal-account')"></div>
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <h2 class="modal-title">Nueva cuenta</h2>
+          <button class="modal-close" onclick="closeModal('modal-account')">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="field-group">
+            <label class="field-label">Nombre *</label>
+            <input id="acc-name" type="text" class="field-input" placeholder="Ej: BBVA Débito, Efectivo..." />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Tipo *</label>
+            <select id="acc-type" class="field-input select-input">
+              <option value="debit">Débito / Banco</option>
+              <option value="cash">Efectivo</option>
+              <option value="credit">Tarjeta de crédito</option>
+              <option value="savings">Ahorro</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Balance inicial</label>
+            <div class="amount-input-wrap">
+              <span class="currency-prefix">$</span>
+              <input id="acc-balance" type="number" class="field-input amount-input" placeholder="0.00" step="0.01" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Color</label>
+            <div class="color-picker-row">
+              <button class="color-opt active" style="background:#7C6EF7" onclick="selectColor('#7C6EF7',this)"></button>
+              <button class="color-opt" style="background:#4FC4B8" onclick="selectColor('#4FC4B8',this)"></button>
+              <button class="color-opt" style="background:#F06A6A" onclick="selectColor('#F06A6A',this)"></button>
+              <button class="color-opt" style="background:#F5B945" onclick="selectColor('#F5B945',this)"></button>
+              <button class="color-opt" style="background:#E06BB0" onclick="selectColor('#E06BB0',this)"></button>
+              <button class="color-opt" style="background:#6B8EF5" onclick="selectColor('#6B8EF5',this)"></button>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="saveAccount()">Guardar cuenta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ADD MSI -->
+    <div id="modal-msi" class="modal hidden">
+      <div class="modal-backdrop" onclick="closeModal('modal-msi')"></div>
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <h2 class="modal-title">Nueva compra a meses</h2>
+          <button class="modal-close" onclick="closeModal('modal-msi')">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="field-group">
+            <label class="field-label">Descripción *</label>
+            <input id="msi-merchant" type="text" class="field-input" placeholder="Ej: Laptop, iPhone, Sofá..." />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Monto total *</label>
+            <div class="amount-input-wrap">
+              <span class="currency-prefix">$</span>
+              <input id="msi-amount" type="number" class="field-input amount-input" placeholder="0.00" step="0.01" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Número de meses *</label>
+            <select id="msi-months" class="field-input select-input">
+              <option value="3">3 meses</option>
+              <option value="6">6 meses</option>
+              <option value="9">9 meses</option>
+              <option value="12" selected>12 meses</option>
+              <option value="18">18 meses</option>
+              <option value="24">24 meses</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Tarjeta / Cuenta *</label>
+            <select id="msi-account" class="field-input select-input">
+              <option value="">Selecciona cuenta</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Fecha de inicio *</label>
+            <input id="msi-date" type="date" class="field-input" />
+          </div>
+          <div id="msi-preview" class="msi-preview hidden">
+            <span class="msi-preview-label">Mensualidad:</span>
+            <span id="msi-preview-amount" class="msi-preview-value">$0</span>
+          </div>
+          <button class="btn-primary" onclick="saveMSI()">Crear plan MSI</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast hidden"></div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
